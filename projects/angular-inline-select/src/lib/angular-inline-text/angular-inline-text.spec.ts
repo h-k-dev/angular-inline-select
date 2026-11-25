@@ -1857,6 +1857,19 @@ describe('AngularInlineText — primary actions', () => {
     expect(open()).not.toBeNull();
   });
 
+  it('a readonly field reads as plain text: marked host, nothing to focus or edit', () => {
+    h.host.readonly.set(true);
+    h.fixture.detectChanges();
+
+    const host = h.fixture.nativeElement.querySelector('angular-inline-text') as HTMLElement;
+    expect(host.classList.contains('editable-text--readonly')).toBe(true);
+    expect(h.display().getAttribute('contenteditable')).toBe('false');
+
+    h.host.readonly.set(false);
+    h.fixture.detectChanges();
+    expect(host.classList.contains('editable-text--readonly')).toBe(false);
+  });
+
   it('showClear false keeps the actions', () => {
     h.host.showClear.set(false);
     h.fixture.detectChanges();
@@ -1948,25 +1961,6 @@ describe('AngularInlineText — panel keys from the action buttons', () => {
     keydown(discard, { key: 'Enter', metaKey: true });
     await h.fixture.whenStable();
 
-    expect(h.editable().editing()).toBe(false);
-    expect(h.host.value()).toBe('draft');
-    expect(h.host.saved).toEqual([{ value: 'draft' }]);
-  });
-
-  it.each([
-    ['Ctrl+S', { key: 's', code: 'KeyS', ctrlKey: true }],
-    ['Cmd+S (macOS)', { key: 's', code: 'KeyS', metaKey: true }],
-    // Option+S types `ß` on a Mac: matched by key code, and kept out of the draft.
-    ['Alt+S', { key: 'ß', code: 'KeyS', altKey: true }],
-  ])('%s saves the session like Cmd+Enter, and never reaches the browser', async (_chord, init) => {
-    await typeText(h, 'draft');
-    const [discard] = actionButtons();
-
-    discard.focus();
-    const press = keydown(discard, init);
-    await h.fixture.whenStable();
-
-    expect(press.defaultPrevented).toBe(true);
     expect(h.editable().editing()).toBe(false);
     expect(h.host.value()).toBe('draft');
     expect(h.host.saved).toEqual([{ value: 'draft' }]);

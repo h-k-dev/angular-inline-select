@@ -142,6 +142,7 @@ export function normalizeString(value: string): string {
     '[class.editable-text--editing]': 'editing()',
     '[class.editable-text--invalid]': 'errorsVisible()',
     '[class.editable-text--scoped]': 'hasHoverScope()',
+    '[class.editable-text--readonly]': 'readonly()',
 
     // Styles
     '[style.display]': 'hidden() ? "none" : null',
@@ -828,16 +829,6 @@ export class AngularInlineText implements FormValueControl<string> {
   }
 
   protected handleSubmitShortcut() {
-    this.accept();
-  }
-
-  /**
-   * The editors' save chord (Ctrl+S / ⌘S / Alt+S) commits like ⌘Enter. Taken
-   * from the browser either way: no "Save page as…", and on a Mac Option+S
-   * would otherwise type `ß` into the draft — hence Alt+S by key code.
-   */
-  protected handleSaveShortcut(event: Event) {
-    event.preventDefault();
     this.accept();
   }
 
